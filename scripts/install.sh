@@ -6,8 +6,10 @@
 #   scripts/install.sh --brain    only the Python brain (no Swift build)
 #   scripts/install.sh --open     open Freefall.app when done
 #
-# Needs macOS 14+, the Command Line Tools (Swift 6) and Python 3.11+ (or uv,
-# which fetches Python for you). Installs pinned dependencies only, into
+# Needs macOS 12.3+ (Intel or Apple silicon), Python 3.11+ (or uv, which fetches
+# Python for you) and, to build the app, the Command Line Tools with Swift 6
+# (macOS 14.5+; on older macOS use --brain and a prebuilt app). Installs pinned
+# dependencies only, into
 # .venv inside this folder. Writes one small file that tells the app where
 # its brain lives: ~/Library/Application Support/Freefall/brain.json.
 # Nothing is installed system-wide and no key is asked for here.
@@ -22,7 +24,7 @@ for arg in "$@"; do
     --debug) FREEFALL_CONFIG=debug; export FREEFALL_CONFIG ;;
     --brain) APP_BUILD=0 ;;
     --open) OPEN=1 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown option: $arg (see --help)"; exit 2 ;;
   esac
 done
@@ -33,7 +35,12 @@ START=$(date +%s)
 
 [ "$(uname -s)" = Darwin ] || fail "Freefall runs on macOS only."
 MACOS_MAJOR=$(sw_vers -productVersion | cut -d. -f1)
-[ "$MACOS_MAJOR" -ge 14 ] || fail "Freefall needs macOS 14 or newer (this Mac has $(sw_vers -productVersion))."
+MACOS_MINOR=$(sw_vers -productVersion | cut -d. -f2)
+{ [ "$MACOS_MAJOR" -gt 12 ] || { [ "$MACOS_MAJOR" -eq 12 ] && [ "$MACOS_MINOR" -ge 3 ]; }; } \
+  || fail "Freefall needs macOS 12.3 or newer (this Mac has $(sw_vers -productVersion))."
+if [ "$APP_BUILD" = 1 ] && [ "$MACOS_MAJOR" -lt 14 ]; then
+  fail "This Mac (macOS $(sw_vers -productVersion)) cannot install Swift 6, so it cannot build the app. Run 'scripts/install.sh --brain' here and copy in an app built for Intel macOS 12 (the 'Build for Intel macOS 12' workflow, or 'FREEFALL_ARCH=x86_64 scripts/install.sh' on a newer Mac)."
+fi
 
 # ---------------------------------------------------------------- Python brain
 step "Python brain (.venv)"

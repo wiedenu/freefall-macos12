@@ -187,7 +187,7 @@ public struct LabelPill: View {
                     .mask(t)
             )
         } else {
-            t.contentTransition(.interpolate)
+            t.compatInterpolateTransition()
         }
     }
 }

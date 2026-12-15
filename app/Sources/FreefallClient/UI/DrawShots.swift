@@ -42,6 +42,8 @@ struct FixtureWindow: View {
 public enum DrawShots {
     @MainActor
     public static func render<V: View>(_ view: V, size: CGSize, scale: CGFloat = 2) -> CGImage? {
+        // Screenshot tooling only: ImageRenderer is macOS 13+.
+        guard #available(macOS 13, *) else { return nil }
         let r = ImageRenderer(content: view.frame(width: size.width, height: size.height))
         r.scale = scale
         r.isOpaque = false

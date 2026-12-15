@@ -70,6 +70,8 @@ enum OnboardingRender {
     }
 
     static func run(to dir: String) -> Bool {
+        // Screenshot tooling only: ImageRenderer is macOS 13+.
+        guard #available(macOS 13, *) else { print("onboarding render needs macOS 13 or later"); return false }
         KeychainStore.service = "ai.freefall.onboarding-render"
         let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)

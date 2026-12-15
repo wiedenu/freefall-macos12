@@ -49,11 +49,18 @@ sign() {
   if [ -n "$SIGN_KC" ]; then codesign --keychain "$SIGN_KC" "$@"; else codesign "$@"; fi
 }
 
-echo "==> swift build -c $CONFIG (FreefallApp, FixtureApp, freefall-client)"
-swift build -c "$CONFIG" --product FreefallApp
-swift build -c "$CONFIG" --product FixtureApp
-swift build -c "$CONFIG" --product freefall-client
-BIN="$(swift build -c "$CONFIG" --show-bin-path)"
+# FREEFALL_ARCH=x86_64 builds an Intel app from any Mac (e.g. for macOS 12 on an Intel Mac).
+ARCH_FLAG=""
+[ -n "${FREEFALL_ARCH:-}" ] && ARCH_FLAG="--arch $FREEFALL_ARCH"
+echo "==> swift build -c $CONFIG $ARCH_FLAG (FreefallApp, FixtureApp, freefall-client)"
+# shellcheck disable=SC2086
+swift build -c "$CONFIG" $ARCH_FLAG --product FreefallApp
+# shellcheck disable=SC2086
+swift build -c "$CONFIG" $ARCH_FLAG --product FixtureApp
+# shellcheck disable=SC2086
+swift build -c "$CONFIG" $ARCH_FLAG --product freefall-client
+# shellcheck disable=SC2086
+BIN="$(swift build -c "$CONFIG" $ARCH_FLAG --show-bin-path)"
 
 make_app() {
   name="$1"; exe="$2"; plist="$3"; ents="$4"; icon="${5:-}"

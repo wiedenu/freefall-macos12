@@ -31,7 +31,7 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
+        CompatSplitView(sidebarWidth: 230) {
             List(selection: $selection) {
                 ForEach(groups, id: \.0) { g in
                     Section(g.0) {
@@ -40,7 +40,6 @@ struct HistoryView: View {
                 }
             }
             .searchable(text: $query, placement: .sidebar, prompt: "Search tasks")
-            .navigationSplitViewColumnWidth(230)
         } detail: {
             if let t = Self.detailTask(from: state.tasks, matching: query, selection: selection) {
                 detail(t)

@@ -453,10 +453,7 @@ struct AnswerCard: View {
             .padding(.horizontal, 14)
             .padding(.top, 10)
             .padding(.bottom, 4)
-            ViewThatFits(in: .vertical) {
-                blocks
-                ScrollView(.vertical) { blocks }
-            }
+            CompatFitOrScroll { blocks }
             .frame(maxHeight: DrawMetrics.answerMaxHeight - 40)
         }
         .frame(width: DrawMetrics.answerWidth, alignment: .leading)

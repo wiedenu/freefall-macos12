@@ -89,6 +89,8 @@ public enum LoginItemState: Equatable { case off, on, needsApproval, unavailable
 public final class MainAppLoginItem: LoginItemService {
     public init() {}
     public var state: LoginItemState {
+        // SMAppService is macOS 13+. On macOS 12 the Settings switch reports it unavailable.
+        guard #available(macOS 13, *) else { return .unavailable }
         switch SMAppService.mainApp.status {
         case .enabled: return .on
         case .requiresApproval: return .needsApproval
@@ -97,8 +99,14 @@ public final class MainAppLoginItem: LoginItemService {
         @unknown default: return .off
         }
     }
-    public func register() throws { try SMAppService.mainApp.register() }
-    public func unregister() throws { try SMAppService.mainApp.unregister() }
+    public func register() throws {
+        guard #available(macOS 13, *) else { throw CocoaError(.featureUnsupported) }
+        try SMAppService.mainApp.register()
+    }
+    public func unregister() throws {
+        guard #available(macOS 13, *) else { throw CocoaError(.featureUnsupported) }
+        try SMAppService.mainApp.unregister()
+    }
 }
 
 /// Launch at login, off by default: nothing is registered until the user

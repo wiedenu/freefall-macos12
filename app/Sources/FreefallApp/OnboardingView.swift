@@ -145,7 +145,7 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
                 Text("Freefall")
-                    .font(.system(size: titleSize * 1.75, weight: .bold)).tracking(-1.5)
+                    .font(.system(size: titleSize * 1.75, weight: .bold)).kerning(-1.5)
                     .foregroundStyle(OB.heroInk)
                     .obLabel("Freefall")
                     .accessibilityAddTraits(.isHeader)
@@ -222,7 +222,7 @@ struct OnboardingView: View {
     var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(copy.title)
-                .font(.system(size: titleSize, weight: .bold)).tracking(-0.6)
+                .font(.system(size: titleSize, weight: .bold)).kerning(-0.6)
                 .foregroundStyle(OB.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .obLabel(copy.title)
@@ -764,7 +764,7 @@ struct OnboardingView: View {
             for phase in GuidePhase.script {
                 withAnimation(reduceMotion ? nil : .spring(response: 0.6, dampingFraction: 0.8)) { guide = phase }
                 AccessibilityNotification.Announcement(phase.caption).post()
-                do { try await Task.sleep(for: .milliseconds(reduceMotion ? 700 : 1100)) } catch { return }
+                do { try await Task.sleep(nanoseconds: (reduceMotion ? 700 : 1100) * 1_000_000) } catch { return }
             }
             if state.voiceOn { state.playTestReply("Found one result: Jev Lindqvist.") }
         }

@@ -1,0 +1,37 @@
+name: Build for Intel macOS 12
+
+# Builds Freefall.app for x86_64 with a macOS 12.3 deployment target, so it runs
+# on Intel Macs that cannot install Swift 6 (the app is built here instead).
+# Run it by hand from the Actions tab, then download the artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          sw_vers
+          swift --version
+      - name: Build Freefall.app (x86_64, macOS 12.3+)
+        env:
+          FREEFALL_ARCH: x86_64
+        run: app/scripts/bundle.sh
+      - name: Check the binary targets Intel and macOS 12
+        run: |
+          lipo -info app/build/Freefall.app/Contents/MacOS/Freefall
+          vtool -show-build app/build/Freefall.app/Contents/MacOS/Freefall | grep -E "minos|platform"
+      - name: Zip
+        run: ditto -c -k --keepParent app/build/Freefall.app Freefall-intel-macos12.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Freefall-intel-macos12
+          path: Freefall-intel-macos12.zip
