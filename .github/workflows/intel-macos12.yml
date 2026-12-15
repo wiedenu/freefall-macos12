@@ -2,12 +2,15 @@ name: Build for Intel macOS 12
 
 # Builds Freefall.app for x86_64 with a macOS 12.3 deployment target, so it runs
 # on Intel Macs that cannot install Swift 6 (the app is built here instead).
-# Run it by hand from the Actions tab, then download the artifact.
+# Runs on every push to the macos12-intel-compat branch (or by hand once this file
+# is on the default branch) and publishes Freefall-intel-macos12.zip as a pre-release.
 on:
   workflow_dispatch:
+  push:
+    branches: [macos12-intel-compat]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -35,3 +38,12 @@ jobs:
         with:
           name: Freefall-intel-macos12
           path: Freefall-intel-macos12.zip
+      - name: Publish as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete macos12-intel-build --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create macos12-intel-build Freefall-intel-macos12.zip --prerelease \
+            --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" \
+            --title "Freefall for Intel macOS 12 (unsigned test build)" \
+            --notes "Built from $GITHUB_SHA. Unsigned: right-click the app and choose Open."
