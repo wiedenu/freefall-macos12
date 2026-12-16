@@ -42,10 +42,27 @@ public struct CompatSplitView<Sidebar: View, Detail: View>: View {
                 detail
             }
         } else {
-            NavigationView {
-                sidebar.listStyle(.sidebar).frame(minWidth: sidebarWidth, idealWidth: sidebarWidth, maxWidth: sidebarWidth)
-                detail
+            // macOS 12: a plain sidebar and detail side by side. NavigationView
+            // sizes the detail pane from its content, which overflowed the window.
+            HStack(spacing: 0) {
+                sidebar.listStyle(.sidebar).frame(width: sidebarWidth)
+                Divider()
+                detail.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+        }
+    }
+}
+
+/// `Form` with the grouped look is macOS 13+. On 12 the default Form lays rows out
+/// in two centred columns and overflows a narrow window, so use an inset list.
+public struct CompatForm<Content: View>: View {
+    let content: Content
+    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+    public var body: some View {
+        if #available(macOS 13, *) {
+            Form { content }
+        } else {
+            List { content }.listStyle(.inset)
         }
     }
 }

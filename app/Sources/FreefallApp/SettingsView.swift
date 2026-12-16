@@ -66,7 +66,7 @@ struct SettingsView: View {
     }
 
     var general: some View {
-        Form {
+        CompatForm {
             Section(header: FormHeader("Behaviour")) {
                 CompatLabeledContent("Input mode") {
                     ModeSegments(mode: $state.mode, driveAllowed: state.driveConsent).frame(width: 320)
@@ -204,7 +204,7 @@ struct SettingsView: View {
     @ViewState var keyAccount = "OPENAI_API_KEY"
 
     var models: some View {
-        Form {
+        CompatForm {
             brainSection
             Section(header: FormHeader("API keys")) {
                 Picker("Key", selection: $keyAccount) {
@@ -234,10 +234,10 @@ struct SettingsView: View {
         }
     }
 
-    var safety: some View { Form { safetySection } }
+    var safety: some View { CompatForm { safetySection } }
 
     var privacy: some View {
-        Form {
+        CompatForm {
             Section(header: FormHeader("What leaves your Mac")) {
                 Picker("Share", selection: $state.captureMode) {
                     Text("Whole screen").tag(CaptureMode.screen)
@@ -306,7 +306,7 @@ struct SettingsView: View {
     }
 
     var shortcuts: some View {
-        Form {
+        CompatForm {
             Section(header: FormHeader("Keys")) {
                 CompatLabeledContent("Push to talk (hold)") {
                     ShortcutRecorder(current: state.companion.talk, others: [state.companion.stop, state.companion.open],
@@ -342,7 +342,7 @@ struct SettingsView: View {
     @ViewState var microphoneList: [AudioInputDevice] = []
 
     var voice: some View {
-        Form {
+        CompatForm {
             Section(header: FormHeader("Voice")) {
                 Picker("Microphone", selection: Binding(get: { state.companion.microphoneUID ?? "" },
                                                         set: { state.companion.microphoneUID = $0.isEmpty ? nil : $0 })) {
@@ -533,7 +533,7 @@ struct SettingsView: View {
     }
 
     var about: some View {
-        Form {
+        CompatForm {
             Section {
                 HStack(spacing: 12) {
                     DropMark(size: 36)
