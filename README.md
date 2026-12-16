@@ -1,3 +1,5 @@
+> **Fork note:** this fork runs on macOS 12.3+ and Intel Macs. See [MACOS12-INTEL.md](MACOS12-INTEL.md) for install steps and the permission reset needed after each build.
+
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/freefall-logo-dark.png">
