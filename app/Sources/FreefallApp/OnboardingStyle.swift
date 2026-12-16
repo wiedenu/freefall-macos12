@@ -121,7 +121,7 @@ struct OBPrimaryButton: ButtonStyle {
     @Environment(\.isEnabled) var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.body, weight: .bold))
+            .font(.system(.body).weight(.bold))
             .foregroundStyle(OB.actionText)
             .padding(.horizontal, 20)
             .frame(minHeight: 38)
@@ -135,7 +135,7 @@ struct OBSecondaryButton: ButtonStyle {
     @Environment(\.isEnabled) var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.body, weight: .semibold))
+            .font(.system(.body).weight(.semibold))
             .foregroundStyle(OB.ink)
             .padding(.horizontal, 16)
             .frame(minHeight: 36)
@@ -152,7 +152,7 @@ struct OBTextButton: ButtonStyle {
     @Environment(\.isEnabled) var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.body, weight: .medium))
+            .font(.system(.body).weight(.medium))
             .foregroundStyle(accent ? OB.accentText : OB.ink2)
             .padding(.vertical, 6).padding(.horizontal, 4)
             .opacity(enabled ? (configuration.isPressed ? 0.6 : 1) : 0.45)
@@ -180,17 +180,17 @@ struct OBChoiceCard: View {
                         .frame(width: 30, height: 30)
                         .background(RoundedRectangle(cornerRadius: 8).fill(selected ? OB.action : OB.surface))
                         .accessibilityHidden(true)
-                    Text(title).font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
+                    Text(title).font(.system(.title3).weight(.semibold)).foregroundStyle(OB.ink)
                     Spacer(minLength: 4)
                     if selected {
                         Label("Selected", systemImage: "checkmark.circle.fill")
-                            .font(.system(.callout, weight: .semibold)).foregroundStyle(OB.accentText)
+                            .font(.system(.callout).weight(.semibold)).foregroundStyle(OB.accentText)
                             .labelStyle(.titleAndIcon)
                     }
                 }
                 Text(line).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
                 if let footnote {
-                    Text(footnote).font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink)
+                    Text(footnote).font(.system(.callout).weight(.semibold)).foregroundStyle(OB.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -224,7 +224,7 @@ struct OBSegments<V: Hashable>: View {
                 Button { selection = o.value } label: {
                     HStack(spacing: 5) {
                         if on { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).accessibilityHidden(true) }
-                        Text(o.title).font(.system(.callout, weight: on ? .semibold : .regular))
+                        Text(o.title).font(.system(.callout).weight(on ? .semibold : .regular))
                     }
                     .foregroundStyle(on ? OB.actionText : OB.ink)
                     .padding(.horizontal, 12).frame(minHeight: 30)
@@ -254,13 +254,13 @@ struct OBSwitch: View {
         Button { isOn.toggle() } label: {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
+                    Text(title).font(.system(.body).weight(.semibold)).foregroundStyle(OB.ink)
                     if let detail {
                         Text(detail).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 8)
-                Text(isOn ? "On" : "Off").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+                Text(isOn ? "On" : "Off").font(.system(.callout).weight(.semibold)).foregroundStyle(OB.ink2)
                 ZStack(alignment: isOn ? .trailing : .leading) {
                     Capsule().fill(isOn ? OB.action : OB.line).frame(width: 38, height: 22)
                     Circle().fill(.white).frame(width: 18, height: 18).padding(2)
@@ -284,7 +284,7 @@ struct OBStatusTag: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 13, weight: .semibold))
-            Text(on ? onText : offText).font(.system(.callout, weight: .semibold))
+            Text(on ? onText : offText).font(.system(.callout).weight(.semibold))
         }
         .foregroundStyle(on ? OB.ok : OB.ink2)
         .padding(.horizontal, 10).frame(minHeight: 26)
@@ -296,7 +296,7 @@ struct OBStatusTag: View {
 struct OBKeycap: View {
     let text: String
     var body: some View {
-        Text(text).font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(OB.ink)
+        Text(text).font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(OB.ink)
             .padding(.horizontal, 12).frame(minWidth: 44, minHeight: 40)
             .background(RoundedRectangle(cornerRadius: 9).fill(OB.surface))
             .overlay(RoundedRectangle(cornerRadius: 9).stroke(OB.line, lineWidth: 1))

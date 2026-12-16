@@ -162,7 +162,7 @@ struct OnboardingView: View {
                     .padding(.top, 28)
                 Spacer(minLength: 0)
                 Text("Six short steps. Change anything later in Settings.")
-                    .font(.system(.callout, weight: .medium)).foregroundStyle(OB.heroInk)
+                    .font(.system(.callout).weight(.medium)).foregroundStyle(OB.heroInk)
                     .padding(.bottom, 26)
             }
             .padding(.horizontal, 48)
@@ -212,7 +212,7 @@ struct OnboardingView: View {
                 }
             }
             Text("\(flow.step.rawValue) of \(OnboardingFlow.count - 1)  ·  \(flow.step.name)")
-                .font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+                .font(.system(.callout).weight(.semibold)).foregroundStyle(OB.ink2)
             Spacer()
         }
         .accessibilityElement(children: .ignore)
@@ -246,7 +246,7 @@ struct OnboardingView: View {
             }
             Spacer()
             if let note = footerNote {
-                Text(note).font(.system(.callout, weight: .medium)).foregroundStyle(OB.ink2)
+                Text(note).font(.system(.callout).weight(.medium)).foregroundStyle(OB.ink2)
             }
             if flow.canSkip {
                 Button("Skip") { move { $0.skip(facts) } }
@@ -435,7 +435,7 @@ struct OnboardingView: View {
 
     var modelRow: some View {
         HStack(spacing: 10) {
-            Text("Model").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+            Text("Model").font(.system(.callout).weight(.semibold)).foregroundStyle(OB.ink2)
             Group {
                 if isStatic {
                     OBFieldLook(text: state.model, mono: true).frame(width: 220)
@@ -462,7 +462,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 14) {
             // The disclosure itself, word for word (Disclosure.firstRun).
             Text(state.disclosureText)
-                .font(.system(.title3, weight: .medium)).foregroundStyle(OB.ink)
+                .font(.system(.title3).weight(.medium)).foregroundStyle(OB.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
                 .obLabel(state.disclosureText)
@@ -475,10 +475,10 @@ struct OnboardingView: View {
                 }
             if let new = state.disclosureNewLine {
                 Label(new, systemImage: "exclamationmark.circle.fill")
-                    .font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
+                    .font(.system(.body).weight(.semibold)).foregroundStyle(OB.ink)
             }
             HStack(spacing: 12) {
-                Text("Share").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+                Text("Share").font(.system(.callout).weight(.semibold)).foregroundStyle(OB.ink2)
                 OBSegments(label: "Share", options: [(CaptureMode.screen, "Whole screen"), (CaptureMode.app, "Private mode: one app")],
                            selection: $state.captureMode)
             }
@@ -494,7 +494,7 @@ struct OnboardingView: View {
 
     var privateAppRow: some View {
         HStack(spacing: 10) {
-            Text("App to share").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+            Text("App to share").font(.system(.callout).weight(.semibold)).foregroundStyle(OB.ink2)
             Group {
                 if isStatic {
                     OBFieldLook(text: state.privateApp.isEmpty ? "Pick an app" : state.privateApp, placeholder: state.privateApp.isEmpty,
@@ -558,9 +558,9 @@ struct OnboardingView: View {
                 .background(RoundedRectangle(cornerRadius: 10).fill(OB.surface))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(name).font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
+                Text(name).font(.system(.title3).weight(.semibold)).foregroundStyle(OB.ink)
                 Text(why).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
-                if let note { Text(note).font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink) }
+                if let note { Text(note).font(.system(.callout).weight(.semibold)).foregroundStyle(OB.ink) }
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
@@ -583,7 +583,7 @@ struct OnboardingView: View {
     @ViewBuilder var voiceStep: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 10) {
-                Text("Hold").font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
+                Text("Hold").font(.system(.title3).weight(.semibold)).foregroundStyle(OB.ink)
                 if state.companion.talk == .defaultTalk {
                     OBKeycap(text: "⌃ control")
                     Text("+").font(.title3).foregroundStyle(OB.ink2)
@@ -591,14 +591,14 @@ struct OnboardingView: View {
                 } else {
                     OBKeycap(text: state.companion.talk.display)
                 }
-                Text("to talk, in any app.").font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
+                Text("to talk, in any app.").font(.system(.title3).weight(.semibold)).foregroundStyle(OB.ink)
             }
             .accessibilityElement(children: .ignore)
             .obLabel("Hold \(state.companion.talk.words) to talk, in any app. Change it in Settings > Shortcuts.")
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    Text("Speech to text").font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink).frame(width: 130, alignment: .leading)
+                    Text("Speech to text").font(.system(.body).weight(.semibold)).foregroundStyle(OB.ink).frame(width: 130, alignment: .leading)
                     OBSegments(label: "Speech to text", options: [(true, "On this Mac"), (false, "Cloud")],
                                selection: Binding(get: { state.voiceLocal }, set: { state.setVoiceLocal($0) }))
                 }
@@ -613,7 +613,7 @@ struct OnboardingView: View {
                          isOn: $state.voiceOn, hint: "Turns spoken replies on or off. Answers stay written on screen either way.")
                 if state.voiceOn {
                     HStack(spacing: 12) {
-                        Text("Voice").font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink).frame(width: 130, alignment: .leading)
+                        Text("Voice").font(.system(.body).weight(.semibold)).foregroundStyle(OB.ink).frame(width: 130, alignment: .leading)
                         OBSegments(label: "Reply voice", options: [(SpeechSettings.Engine.system, "On this Mac"), (.openai, "OpenAI")],
                                    selection: Binding(get: { state.voiceEngine }, set: { e in
                                        state.voiceEngine = e
@@ -675,7 +675,7 @@ struct OnboardingView: View {
     func safetyRow<Lead: View>(lead: Lead, text: String, spoken: String? = nil) -> some View {
         HStack(spacing: 14) {
             lead.frame(width: 108).accessibilityHidden(true)
-            Text(text).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
+            Text(text).font(.system(.body).weight(.semibold)).foregroundStyle(OB.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -695,7 +695,7 @@ struct OnboardingView: View {
                 .disabled(guide.running)
                 .obControl(guide == .idle ? "Show me" : "Run again",
                            hint: "Freefall searches a practice directory in the picture above. Nothing on your Mac is touched.")
-                Text(guide.caption).font(.system(.body, weight: .medium)).foregroundStyle(OB.ink2)
+                Text(guide.caption).font(.system(.body).weight(.medium)).foregroundStyle(OB.ink2)
                     .obLabel("Practice: \(guide.caption)")
             }
             HStack(spacing: 10) {
@@ -722,7 +722,7 @@ struct OnboardingView: View {
             .background(RoundedRectangle(cornerRadius: 14).fill(OB.card))
             openLine
             Label("You can change all of this in Settings.", systemImage: "gearshape.fill")
-                .font(.system(.body, weight: .medium)).foregroundStyle(OB.ink2)
+                .font(.system(.body).weight(.medium)).foregroundStyle(OB.ink2)
         }
     }
 
@@ -735,7 +735,7 @@ struct OnboardingView: View {
             HStack(spacing: 10) {
                 if let open { OBKeycap(text: open.display) }
                 Text(open == nil ? fallback : "opens Freefall from any app, even when its menu-bar icon is hidden.")
-                    .font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
+                    .font(.system(.body).weight(.semibold)).foregroundStyle(OB.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let note = state.openShortcutNote {
@@ -763,7 +763,10 @@ struct OnboardingView: View {
         guideTask = Task { @MainActor in
             for phase in GuidePhase.script {
                 withAnimation(reduceMotion ? nil : .spring(response: 0.6, dampingFraction: 0.8)) { guide = phase }
-                AccessibilityNotification.Announcement(phase.caption).post()
+                // NSAccessibility works on every macOS (AccessibilityNotification is macOS 14+).
+                NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                                     userInfo: [.announcement: phase.caption,
+                                                .priority: NSAccessibilityPriorityLevel.high.rawValue])
                 do { try await Task.sleep(nanoseconds: (reduceMotion ? 700 : 1100) * 1_000_000) } catch { return }
             }
             if state.voiceOn { state.playTestReply("Found one result: Jev Lindqvist.") }
