@@ -203,6 +203,10 @@ struct SettingsView: View {
     @ViewState var keyDraft = KeychainDraft()
     @ViewState var keyAccount = "OPENAI_API_KEY"
 
+    func syncKeyAccount() {
+        if let account = BrainLaunch.provider(named: state.provider).keyAccount { keyAccount = account }
+    }
+
     var models: some View {
         CompatForm {
             brainSection
@@ -213,6 +217,10 @@ struct SettingsView: View {
                 .onChange(of: keyAccount) { _ in
                     keyDraft = KeychainDraft()
                 }
+                // The slot follows the selected model, so a key pasted here goes to the
+                // model that needs it (it used to start on OpenAI whatever was selected).
+                .onAppear { syncKeyAccount() }
+                .onChange(of: state.provider) { _ in syncKeyAccount() }
                 if KeychainStore.has(account: keyAccount) && !keyDraft.replacing {
                     CompatLabeledContent("Saved in Keychain") {
                         Button("Replace") { keyDraft.beginReplacement() }
@@ -363,6 +371,17 @@ struct SettingsView: View {
                         Text("Your speech is turned into text by a Whisper server on this Mac (\(BrainLaunch.Voice.localURL)), never sent to a cloud service. The text of your request still goes to the model you picked. Live mode stays off while this is on, because it streams your voice to its model. Set up the server once: the README section Voice that stays on your Mac.")
                             .font(T.callout).foregroundStyle(P.ink2)
                     }
+                }
+                if !state.voiceKeptLocal {
+                    Picker("Service", selection: Binding(get: { state.voiceService }, set: { state.setVoiceService($0) })) {
+                        ForEach(BrainLaunch.Voice.cloudServices, id: \.id) { Text($0.name).tag($0.id) }
+                    }
+                    if !KeychainStore.has(account: state.voiceCloudService.keyAccount) {
+                        Text("\(state.voiceCloudService.name) needs a key. Open Models, choose \(state.voiceCloudService.keyAccount) under API keys and paste it there.")
+                            .font(T.callout).foregroundStyle(P.cutaway)
+                    }
+                    Text("Your speech is sent to \(state.voiceCloudService.company) to be turned into text, using the key saved for it.")
+                        .font(T.callout).foregroundStyle(P.ink2)
                 }
                 Picker("Language", selection: Binding(get: { state.voiceLanguage }, set: { code in
                     state.voiceLanguage = code

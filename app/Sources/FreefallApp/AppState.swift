@@ -211,6 +211,8 @@ final class AppState: ObservableObject {
     var openUpdate: () -> Void = {}
     /// "Voice stays on this Mac": speech-to-text on a local Whisper server (README: Voice that stays on your Mac).
     @Published var voiceLocal: Bool { didSet { defaults.set(voiceLocal, forKey: "voiceLocal") } }
+    /// The cloud speech-to-text service (BrainLaunch.Voice.cloudServices id).
+    @Published var voiceService: String { didSet { defaults.set(voiceService, forKey: "voiceService") } }
     /// Spoken language, ISO 639-1 ("" = detect).
     @Published var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: "voiceLanguage") } }
     /// How much pointer motion counts as "you took control" in Drive and Dry-run.
@@ -379,6 +381,7 @@ final class AppState: ObservableObject {
         autoStartBrain = d.object(forKey: "autoStartBrain") as? Bool ?? true
         updateDaily = d.bool(forKey: "updateDailyCheck")  // off unless turned on
         voiceLocal = d.bool(forKey: "voiceLocal")
+        voiceService = BrainLaunch.Voice.cloudService(named: d.string(forKey: "voiceService")).id
         voiceLanguage = d.string(forKey: "voiceLanguage") ?? ""
         // Answers are written on screen; speaking them is opt-in (off until turned on).
         voiceOn = d.object(forKey: "voiceOn") as? Bool ?? false
@@ -418,7 +421,7 @@ final class AppState: ObservableObject {
     /// The voice is set to stay on this Mac: the Whisper server or a speech
     /// model downloaded in Settings > Voice. Live, which streams the mic, stays off.
     var voiceKeptLocal: Bool { voiceLocal || !speechModel.isEmpty }
-    var brainArguments: [String] { BrainLaunch.Voice(local: voiceLocal, language: voiceLanguage, model: speechModel).serveArguments }
+    var brainArguments: [String] { BrainLaunch.Voice(local: voiceLocal, language: voiceLanguage, model: speechModel, service: voiceService).serveArguments }
 
     /// What the connected brain says about its speech-to-text
     /// (`session.created.voice_local`); nil before it says so or for an older brain.
@@ -431,6 +434,14 @@ final class AppState: ObservableObject {
 
     /// "Voice stays on this Mac" turned on or off: Live streams the microphone
     /// to its model, so turning it on ends Live; then restart our brain.
+    /// The cloud speech-to-text service for push-to-talk; restarts our brain so it uses it.
+    func setVoiceService(_ id: String) {
+        voiceService = BrainLaunch.Voice.cloudService(named: id).id
+        brainSettingsChanged()
+    }
+
+    var voiceCloudService: BrainLaunch.Voice.CloudService { BrainLaunch.Voice.cloudService(named: voiceService) }
+
     func setVoiceLocal(_ on: Bool) {
         voiceLocal = on
         if on && live { endLive(notify: true) }
@@ -445,7 +456,9 @@ final class AppState: ObservableObject {
     func recipients(includeLive: Bool) -> [String] {
         Disclosure.recipients(provider: provider, model: model, liveProvider: includeLive ? LiveProviders.forApp(liveProvider) : nil,
                               openAIKey: KeychainStore.has(account: "OPENAI_API_KEY"), localBaseURL: localBaseURL,
-                              voiceLocal: voiceStaysLocal)
+                              voiceLocal: voiceStaysLocal,
+                              voiceCompany: voiceCloudService.id != "openai" && !voiceKeptLocal
+                                  && KeychainStore.has(account: voiceCloudService.keyAccount) ? voiceCloudService.company : nil)
     }
 
     /// Where the Local (Ollama) model runs, as the brain will read it.
@@ -525,7 +538,8 @@ final class AppState: ObservableObject {
     /// of that process only: the selected provider's, the Live model's, and
     /// OpenAI's (speech-to-text, safety checker). Read only for our own brain.
     var keyAccountsForBrain: [String] {
-        BrainLaunch.brainKeyAccounts(provider: provider, liveProvider: LiveProviders.forApp(liveProvider))
+        BrainLaunch.brainKeyAccounts(provider: provider, liveProvider: LiveProviders.forApp(liveProvider),
+                                     sttKeyAccount: voiceKeptLocal ? nil : voiceCloudService.keyAccount)
     }
 
     /// What to say when the app uses a brain it did not start.

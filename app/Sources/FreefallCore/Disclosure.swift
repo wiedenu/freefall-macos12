@@ -60,7 +60,8 @@ public enum Disclosure {
     /// goes to the Live model's company and it is not named. OpenAI stays
     /// named with its key saved: the safety check still uses it.
     public static func recipients(provider: String, model: String? = nil, liveProvider: String?, openAIKey: Bool,
-                                  localBaseURL: String? = nil, voiceLocal: Bool = false) -> [String] {
+                                  localBaseURL: String? = nil, voiceLocal: Bool = false,
+                                  voiceCompany: String? = nil) -> [String] {
         var out: [String] = []
         func add(_ name: String?) { if let name, !out.contains(name) { out.append(name) } }
         add(plannerName(provider: provider, model: model))
@@ -69,6 +70,8 @@ public enum Disclosure {
             add(company(vendor: String(vendor)))
         }
         if openAIKey { add("OpenAI") }
+        // Push-to-talk audio goes to the speech-to-text service picked in Settings > Voice.
+        if !voiceLocal { add(voiceCompany) }
         return out
     }
 

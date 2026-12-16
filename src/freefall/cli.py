@@ -256,6 +256,8 @@ KEY_ENV_FOR = {
     "openrouter": "OPENROUTER_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
     "vercel": "AI_GATEWAY_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "deepgram": "DEEPGRAM_API_KEY",
 }
 
 # Freefall.app: provider names in Settings -> brain vendor. Keys live in the

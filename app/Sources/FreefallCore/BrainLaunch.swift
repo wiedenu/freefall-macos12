@@ -59,20 +59,26 @@ public enum BrainLaunch {
     ]
 
     /// Every Keychain account the app can store (Settings > Models > API keys).
-    public static var keyAccounts: [String] { providers.compactMap(\.keyAccount) }
+    public static var keyAccounts: [String] {
+        var out = providers.compactMap(\.keyAccount)
+        // Speech-to-text services that are not chat providers (Settings > Voice).
+        for a in Voice.cloudServices.map(\.keyAccount) where !out.contains(a) { out.append(a) }
+        return out
+    }
 
     /// The accounts handed to the brain the app starts: the selected
     /// provider's key, the Live model's key, and the OpenAI key, which the
     /// brain uses for push-to-talk speech-to-text and the safety checker (it
     /// falls back to an offline checker without one). Other saved keys stay
     /// in the Keychain.
-    public static func brainKeyAccounts(provider name: String, liveProvider: String) -> [String] {
+    public static func brainKeyAccounts(provider name: String, liveProvider: String,
+                                        sttKeyAccount: String? = nil) -> [String] {
         let liveVendor = liveProvider.split(separator: ":").first.map { $0.lowercased() } ?? ""
         let liveKey = ["gemini-live": "GEMINI_API_KEY", "gemini": "GEMINI_API_KEY",
                        "openai-realtime": "OPENAI_API_KEY", "realtime": "OPENAI_API_KEY",
                        "openai": "OPENAI_API_KEY"][liveVendor]
         var out: [String] = []
-        for a in [provider(named: name).keyAccount, liveKey, "OPENAI_API_KEY"].compactMap({ $0 }) where !out.contains(a) {
+        for a in [provider(named: name).keyAccount, liveKey, "OPENAI_API_KEY", sttKeyAccount].compactMap({ $0 }) where !out.contains(a) {
             out.append(a)
         }
         return out
@@ -210,10 +216,37 @@ public enum BrainLaunch {
         /// A speech model the brain runs on this Mac (LocalSpeechModel id),
         /// "" = none. When set it is the speech-to-text, whatever `local` says.
         public var model: String
-        public init(local: Bool = false, language: String = "", model: String = "") {
+        /// The cloud speech-to-text service (`CloudService.id`) when the voice
+        /// is not kept on this Mac. "openai" is the brain's own default.
+        public var service: String
+        public init(local: Bool = false, language: String = "", model: String = "", service: String = "openai") {
             self.local = local
             self.language = language
             self.model = model
+            self.service = service
+        }
+
+        /// A cloud speech-to-text service the brain can call, with the Keychain
+        /// account of its key and who receives the audio (the disclosure names it).
+        public struct CloudService: Equatable, Sendable {
+            public let id: String
+            public let name: String
+            public let spec: String  // brain `--stt` value; "" = the brain's default (OpenAI)
+            public let keyAccount: String
+            public let company: String
+        }
+
+        public static let cloudServices: [CloudService] = [
+            CloudService(id: "openai", name: "OpenAI", spec: "", keyAccount: "OPENAI_API_KEY", company: "OpenAI"),
+            CloudService(id: "deepgram", name: "Deepgram", spec: "deepgram:nova-3", keyAccount: "DEEPGRAM_API_KEY", company: "Deepgram"),
+            CloudService(id: "groq", name: "Groq", spec: "groq:whisper-large-v3-turbo", keyAccount: "GROQ_API_KEY", company: "Groq"),
+            CloudService(id: "gemini", name: "Gemini", spec: "gemini:gemini-3.5-flash-lite", keyAccount: "GEMINI_API_KEY", company: "Google"),
+        ]
+
+        /// The service with this id; anything unknown is OpenAI, so a stored
+        /// value can never inject another `--stt` argument.
+        public static func cloudService(named id: String?) -> CloudService {
+            cloudServices.first { $0.id == id } ?? cloudServices[0]
         }
 
         public static let localSTT = "whisper-local"
@@ -234,6 +267,8 @@ public enum BrainLaunch {
                 out += ["--stt", m.id]  // a speech model the brain runs itself
             } else if local {
                 out += ["--stt", Self.localSTT]
+            } else if case let spec = Self.cloudService(named: service).spec, !spec.isEmpty {
+                out += ["--stt", spec]
             }
             if Self.languages.contains(where: { $0.code == language && !$0.code.isEmpty }) {
                 out += ["--stt-language", language]

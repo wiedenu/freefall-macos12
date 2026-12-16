@@ -3,6 +3,7 @@
   openai:<model>          OpenAI /v1/audio/transcriptions (e.g. gpt-4o-mini-transcribe)
   groq:<model>            any OpenAI-compatible transcription endpoint via base_urls
   gemini:<model>          Google Gemini generateContent with inline WAV audio
+  deepgram:<model>        Deepgram /v1/listen (e.g. nova-3), the WAV sent as the request body
   whisper-local[:<model>] a Whisper server on this Mac (whisper.cpp or faster-whisper),
                           loopback only: the audio never leaves the machine (README: Voice that stays on your Mac)
   openai-compatible:<model> a local or self-hosted server; the key is optional
@@ -79,7 +80,7 @@ def language_name(code: str | None) -> str:
     return LANGUAGES.get(base, base)
 
 
-VENDOR_LABELS = {"openai": "OpenAI", "groq": "Groq", "deepseek": "DeepSeek", "gemini": "Gemini"}
+VENDOR_LABELS = {"openai": "OpenAI", "groq": "Groq", "deepseek": "DeepSeek", "gemini": "Gemini", "deepgram": "Deepgram"}
 
 
 class MissingSTTKey(RuntimeError):
@@ -337,6 +338,51 @@ class DeepSeekTranscription:
         return (resp.json().get("text") or "").strip()
 
 
+class DeepgramTranscription:
+    """Deepgram pre-recorded transcription: POST the WAV as the body of /v1/listen."""
+
+    def __init__(self, model: str, api_key: str | None, base_url: str, language: str = ""):
+        self.model = model or "nova-3"
+        self.name = f"deepgram:{self.model}"
+        self._key = api_key
+        self.base_url = base_url
+        self.language = normalize_language(language)
+        self.last_ms = 0.0
+        self.last_request: dict[str, str] = {}  # query parameters of the last call (tests, logs); never the key
+
+    def params(self) -> dict[str, str]:
+        params = {"model": self.model, "smart_format": "true"}
+        if self.language:
+            params["language"] = self.language
+        elif self.model.startswith("nova-3"):
+            params["language"] = "multi"  # nova-3 detects among its languages with this
+        else:
+            params["detect_language"] = "true"
+        return params
+
+    async def transcribe(self, pcm: bytes, rate: int) -> str:
+        if not self._key:
+            raise MissingSTTKey(self.name)
+        t0 = time.perf_counter()
+        params = self.params()
+        self.last_request = params
+        resp = await client(self.base_url).post(
+            f"{self.base_url}/listen",
+            params=params,
+            headers={"authorization": f"Token {self._key}", "content-type": "audio/wav"},
+            content=pcm_to_wav(pcm, rate),
+            timeout=httpx.Timeout(30.0),
+        )
+        self.last_ms = (time.perf_counter() - t0) * 1000
+        if resp.status_code >= 400:
+            raise RuntimeError(f"STT HTTP {resp.status_code}: {_safe_error_text(resp.content, 200)}")
+        try:
+            channels = resp.json().get("results", {}).get("channels", [])
+            return (channels[0]["alternatives"][0].get("transcript") or "").strip()
+        except (KeyError, IndexError, TypeError, ValueError):
+            return ""
+
+
 class FakeSTT:
     def __init__(self, text: str = ""):
         self.text = text
@@ -372,6 +418,8 @@ def make_stt(spec: str, config: Config) -> STT:
         return DeepSeekTranscription(config.api_key("deepseek"), config.base_url("deepseek"))
     if is_local(spec):
         return LocalTranscription(spec, normalize_language(language))
+    if vendor == "deepgram":
+        return DeepgramTranscription(model, config.api_key("deepgram"), config.base_url("deepgram"), language)
     if vendor == "gemini":
         return GeminiTranscription(model, config.api_key("gemini"), config.base_url("gemini"), language)
     raise ValueError(f"unknown STT {spec!r}")
