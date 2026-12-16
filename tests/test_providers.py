@@ -345,3 +345,39 @@ def test_anthropic_rejects_stream_without_message_stop(mock, monkeypatch):
     with pytest.raises(ProviderError, match="ended before message_stop"):
         collect(provider, images=())
     assert provider.timing.done_at is None
+
+
+def test_openrouter_retries_when_reasoning_is_mandatory(mock, monkeypatch):
+    calls = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        calls.append(body)
+        if body["reasoning"] == {"enabled": False}:
+            return httpx.Response(
+                400, json={"error": {"code": 400, "message": "Reasoning is mandatory for this endpoint and cannot be disabled."}}
+            )
+        return sse([{"choices": [{"delta": {"content": "wait 5\n"}}]}])
+
+    mock(handler)
+    p = get_provider("openrouter:google/gemini-3.8-flash", cfg_with(monkeypatch, OPENROUTER_API_KEY="o"))
+    assert "".join(collect(p)) == "wait 5\n"
+    assert [c["reasoning"] for c in calls] == [{"enabled": False}, {"effort": "low", "exclude": True}]
+    assert calls[1]["max_tokens"] >= 2000
+    # Remembered: the next call goes straight to the working request.
+    assert "".join(collect(p)) == "wait 5\n"
+    assert len(calls) == 3 and calls[2]["reasoning"] == {"effort": "low", "exclude": True}
+
+
+def test_openrouter_other_400_is_not_retried(mock, monkeypatch):
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(400, json={"error": {"code": 400, "message": "bad model"}})
+
+    mock(handler)
+    p = get_provider("openrouter:x/y", cfg_with(monkeypatch, OPENROUTER_API_KEY="o"))
+    with pytest.raises(ProviderError, match="bad model"):
+        collect(p)
+    assert len(calls) == 1
