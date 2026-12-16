@@ -208,7 +208,7 @@ struct SettingsView: View {
             brainSection
             Section(header: FormHeader("API keys")) {
                 Picker("Key", selection: $keyAccount) {
-                    ForEach(BrainLaunch.keyAccounts, id: \.self) { Text($0).font(T.mono) }
+                    ForEach(BrainLaunch.keyAccounts, id: \.self) { Text($0).tag($0) }
                 }
                 .onChange(of: keyAccount) { _ in
                     keyDraft = KeychainDraft()
