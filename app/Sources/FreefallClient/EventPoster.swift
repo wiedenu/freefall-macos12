@@ -135,6 +135,9 @@ public final class CGEventPoster: EventPoster {
             tag(ev, flags: e.flags | stroke.flags)
             deliver(ev, target)
             downStrokes[key] = e.kind == .keyDown ? stroke : nil
+            // A short gap between the events of a key press: some apps (Chrome's
+            // address bar on older macOS) drop a Return whose down and up arrive together.
+            if target == .system { usleep(12_000) }
         case .unicode:
             let units = Array((e.text ?? "").utf16)
             for down in [true, false] {
@@ -145,6 +148,9 @@ public final class CGEventPoster: EventPoster {
                 tag(ev, flags: e.flags)
                 deliver(ev, target)
             }
+            // Let the app take typed text in before the next key (a Return right after
+            // it can otherwise be handled before the text is in the field).
+            if target == .system { usleep(40_000) }
         case .scroll:
             guard let ev = CGEvent(scrollWheelEvent2Source: source, units: .line, wheelCount: 2, wheel1: Int32(e.dy), wheel2: Int32(e.dx), wheel3: 0) else {
                 throw PostError.createFailed("scroll")
